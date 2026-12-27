@@ -1,4 +1,4 @@
-/* Egzersiz Planlayıcı — Sıfır Bağımlılıklı 3D + Program + Ölçümlerim */
+/* Egzersiz Planlayıcı — Temiz, Kompakt & Sıfır Bağımlılıklı Arayüz */
 
 .ep-tab-btn {
   background-color: #ffffff;
@@ -27,15 +27,26 @@
   color: #ffffff;
 }
 
+.ep-inline-player {
+  grid-column: 1 / -1;
+}
+
 .ep-stage {
-  height: 430px;
+  height: 390px;
   background: radial-gradient(circle at 50% 35%, #fcfbf7 0%, #eae4d4 100%);
   touch-action: none;
 }
 
+.ep-stage-meas {
+  height: 360px;
+}
+
 @media (max-width: 640px) {
   .ep-stage {
-    height: 340px;
+    height: 300px;
+  }
+  .ep-stage-meas {
+    height: 310px;
   }
 }
 
@@ -81,13 +92,142 @@
   bottom: 8px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.84);
   border: 1px solid #e5e2d9;
   border-radius: 9999px;
   padding: 2px 10px;
   white-space: nowrap;
   pointer-events: none;
   z-index: 8;
+}
+
+/* Doğru / Hatalı Hareket Switch */
+.ep-form-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 9999px;
+  border: 1px solid #10b981;
+  background: #ecfdf5;
+  color: #065f46;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.ep-form-switch.is-wrong {
+  border-color: #ef4444;
+  background: #fef2f2;
+  color: #991b1b;
+  padding: 4px 4px 4px 10px;
+  flex-direction: row-reverse;
+}
+
+.ep-form-switch:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ep-form-switch-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #059669;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+.ep-form-switch.is-wrong .ep-form-switch-thumb {
+  background: #dc2626;
+}
+
+.ep-form-switch-text {
+  white-space: nowrap;
+}
+
+/* Paylaş / Dışa Aktar Açılır Menüsü */
+.ep-export-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 180px;
+  padding: 6px;
+  background: #ffffff;
+  border: 1px solid #e5e2d9;
+  border-radius: 12px;
+  box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.16);
+  z-index: 40;
+}
+
+.ep-export-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1f1f1f;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.ep-export-item:hover {
+  background: #f8f6f0;
+}
+
+/* Program Hareket Satırı (Minimal: 2 x 12 • 10 • 60) */
+.ep-prog-metrics {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.ep-metric-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 44px;
+}
+
+.ep-metric-input {
+  width: 48px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: #1f1f1f;
+  background: #ffffff;
+  border: 1px solid #e5e2d9;
+  border-radius: 8px;
+  padding: 3px 4px;
+}
+
+.ep-metric-input:focus {
+  outline: none;
+  border-color: #fa520f;
+}
+
+.ep-metric-sub {
+  font-size: 9px;
+  font-weight: 600;
+  color: #78716c;
+  margin-top: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.ep-metric-sep {
+  font-weight: 700;
+  font-size: 13px;
+  color: #a8a29e;
+  padding-top: 4px;
+  user-select: none;
 }
 
 /* 3D Ölçüm Pinleri Katmanı */
@@ -123,7 +263,7 @@
   color: #fb923c;
 }
 
-/* Kas & Hata Çipleri */
+/* Kas & Ekipman Çipleri */
 .muscle-chip-btn {
   transition: all 0.15s ease-in-out;
 }
@@ -153,9 +293,9 @@
 }
 
 .ep-mistake-pill {
-  border: 1px solid #e5e2d9;
-  background: #ffffff;
-  color: #44403c;
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #991b1b;
 }
 
 .ep-mistake-pill.active-bad {
@@ -164,62 +304,15 @@
   border-color: #dc2626;
 }
 
-.ep-mistake-pill.active-good {
-  background: #059669;
-  color: #ffffff;
-  border-color: #059669;
-}
-
-.ep-pol-btn {
-  border: 1px solid #e5e2d9;
-  background: #ffffff;
-  color: #525252;
-}
-
-.ep-pol-btn.active-bad {
-  background: #dc2626;
-  color: #ffffff;
-  border-color: #dc2626;
-}
-
-.ep-pol-btn.active-good {
-  background: #059669;
-  color: #ffffff;
-  border-color: #059669;
-}
-
-/* 2D SVG Anatomi */
-.anatomy-svg-box {
-  background: radial-gradient(circle, #f8f6f0 0%, #ede8dc 100%);
-  border: 1px solid #e6d5a8;
-}
-
-.muscle-group-shape {
-  cursor: pointer;
-  transition: fill 0.18s ease, filter 0.18s ease;
-  fill: #d1d5db;
-  stroke: #ffffff;
-  stroke-width: 1.4;
-}
-
-.muscle-group-shape:hover {
-  fill: #ffa110;
-}
-
-.muscle-group-shape.active {
-  fill: #fa520f;
-  filter: drop-shadow(0 0 5px rgba(250, 82, 15, 0.55));
-}
-
 /* Egzersiz Kartları */
 .exercise-card {
-  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .exercise-card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-1px);
   border-color: #fa520f;
-  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.08);
 }
 
 .exercise-card.is-playing {
