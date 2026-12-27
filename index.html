@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Egzersiz Planlayıcı — VibeCodedApps Standalone</title>
+  <!-- Self-Hosted Local Fonts (KVKK m.9 & GDPR Art. 44 — Zero External Font CDN) -->
+  <link rel="stylesheet" href="vendor/fonts/fonts.css">
+  <!-- Precompiled Tailwind CSS + MK Studio Mistral Theme -->
+  <link rel="stylesheet" href="css/tailwind.min.css">
+  <link rel="stylesheet" href="css/mistral-theme.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231E2028'/%3E%3Cstop offset='100%25' stop-color='%23090A0F'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='40' height='40' rx='10' fill='url(%23bg)' stroke='%232E323E' stroke-width='1.5'/%3E%3Cpath d='M7.5 27.5V12.5H10.6L14.5 20.2L18.4 12.5H21.5V27.5H18.6V17.6L15.4 23.8H13.6L10.4 17.6V27.5H7.5Z' fill='%23FFFFFF'/%3E%3Cpath d='M24.2 27.5V12.5H27.2V19.2L32.8 12.5H36.5L30.5 19.4L36.8 27.5H33.1L28.4 21.3L27.2 22.7V27.5H24.2Z' fill='%23FFFFFF'/%3E%3Ccircle cx='35.2' cy='9.2' r='2' fill='%23FA520F'/%3E%3C/svg%3E">
+  <script>
+    window.__VIBE_STANDALONE__ = true;
+    window.__VIBE_APP_ID__ = "egzersiz-planlayici";
+  </script>
+  <script src="js/vibe-runtime.js"></script>
+  <script src="player3d.js" defer></script>
+</head>
+<body class="bg-mistral-canvas text-mistral-ink min-h-screen flex flex-col antialiased selection:bg-mistral-orange selection:text-white">
+  <main class="flex-1 max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 w-full">
+<!-- Üst Başlık & Navigasyon -->
+      <div class="vibe-page-header mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-3">
+            
+            <span class="px-2.5 py-0.5 rounded-full bg-orange-50 border border-orange-200 text-mistral-orange text-[11px] font-mono font-bold">Sağlık &amp; Fitness</span>
+          </div>
+          <div class="flex items-center gap-3.5 mt-2">
+            <span class="vibe-header-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6.5 6.5 11 11"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/></svg>
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-mistral-ink font-editorial">Egzersiz Planlayıcı</h1>
+          </div>
+          <p class="text-mistral-slate text-sm mt-1 font-normal">
+            680 egzersizlik sıfır bağımlılıklı 3D WebGL2 oynatıcı, 22 kas grubu (TR/EN), doğru/yanlış form karşılaştırması, kişisel antrenman programı ve vücut ölçümleri.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="storage-mode-badge" class="px-3 py-1.5 rounded-xl bg-white border border-mistral-hairline text-xs text-mistral-ink font-medium shadow-2xs">
+            Yükleniyor...
+          </span>
+          <button type="button" id="btn-open-license" class="px-3 py-1.5 rounded-xl bg-mistral-cream hover:bg-stone-200 border border-mistral-beige-deep text-xs text-mistral-ink font-semibold cursor-pointer transition">
+            Lisans &amp; Kaynak
+          </button>
+        </div>
+      </div>
+
+      <!-- Çalışma Alanı Sekmeleri -->
+      <div class="flex flex-wrap items-center gap-2 mb-6 border-b border-mistral-hairline pb-3">
+        <button type="button" id="tab-btn-planner" class="ep-tab-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer transition flex items-center gap-2">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          <span>3D Egzersiz &amp; Program</span>
+        </button>
+        <button type="button" id="tab-btn-measurements" data-monorepo-only="true" class="ep-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer transition flex items-center gap-2">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          <span>Ölçümlerim &amp; 3D Takip</span>
+        </button>
+      </div>
+
+      <!-- Paylaşım Linki Önizleme Şeridi (#program=...) -->
+      <div id="shared-program-banner" class="hidden mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="text-xs text-emerald-950">
+          <strong class="font-bold text-sm block mb-0.5" id="shared-program-title">Paylaşılan Antrenman Programı</strong>
+          <span id="shared-program-meta"></span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="btn-import-shared" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer transition">
+            Programlarıma Kaydet
+          </button>
+          <button type="button" id="btn-dismiss-shared" class="px-3 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-900 text-xs font-semibold cursor-pointer transition">
+            Kapat
+          </button>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- SEKME 1: 3D EGZERSİZ & PROGRAM PLANLAYICI                  -->
+      <!-- ========================================================= -->
+      <div id="panel-planner" class="space-y-8">
+
+        <!-- ÜST BÖLÜM: 3D Oynatıcı (Sol) + 2D Kas Haritası & Filtreler (Sağ) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- SOL: CANLI 3D WEBGL2 OYNATICI (7 Kolon) -->
+          <div class="lg:col-span-7">
+            <div class="p-4 sm:p-5 rounded-2xl bg-white border border-mistral-hairline shadow-sm space-y-4">
+              <!-- Üst Başlık & Erkek/Kadın Geçişi -->
+              <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-mistral-hairline">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2 mb-1">
+                    <span id="player-equip-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-mistral-cream text-mistral-orange border border-mistral-beige-deep">3D CANLI</span>
+                    <span id="player-meta-label" class="text-[11px] font-mono text-mistral-stone">680 Egzersiz</span>
+                  </div>
+                  <h2 id="player-exercise-title" class="text-lg sm:text-xl font-bold font-editorial text-mistral-ink truncate">
+                    Bodyweight Squat
+                  </h2>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <div class="flex items-center p-1 rounded-lg bg-stone-100 border border-stone-200 text-xs">
+                    <button type="button" id="btn-sex-male" class="ep-seg-btn active px-2.5 py-1 rounded-md font-semibold cursor-pointer transition">Erkek</button>
+                    <button type="button" id="btn-sex-female" class="ep-seg-btn px-2.5 py-1 rounded-md font-semibold cursor-pointer transition">Kadın</button>
+                  </div>
+                  <button type="button" id="btn-player-add-routine" class="px-3 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold cursor-pointer transition">
+                    + Programa Ekle
+                  </button>
+                </div>
+              </div>
+
+              <!-- 3D Sahne + Ölçüm Pinleri Katmanı -->
+              <div class="ep-stage relative rounded-2xl overflow-hidden border border-mistral-beige-deep select-none">
+                <canvas id="ttf-canvas" class="ep-canvas block w-full h-full" aria-label="3D egzersiz oynatıcısı"></canvas>
+                <div id="measurement-3d-overlay" class="ep-pin-overlay hidden pointer-events-none"></div>
+
+                <div id="player-loading" class="ep-stage-overlay flex flex-col items-center justify-center gap-2 text-xs text-mistral-ink font-semibold">
+                  <span class="ep-spinner"></span>
+                  <span>3D model yükleniyor...</span>
+                </div>
+                <div id="player-error" class="ep-stage-overlay hidden flex-col items-center justify-center gap-2 p-6 text-center text-xs text-rose-800">
+                  <strong class="text-sm">3D Oynatıcı Yüklenemedi</strong>
+                  <span id="player-error-msg"></span>
+                </div>
+
+                <!-- Sağ Üst Hızlı Kontroller -->
+                <div class="ep-stage-top-actions flex items-center gap-1.5">
+                  <button type="button" id="btn-toggle-3d-pins" data-monorepo-only="true" class="px-2.5 py-1 rounded-lg bg-white/90 hover:bg-white border border-stone-300 text-[11px] font-semibold text-mistral-ink shadow-2xs cursor-pointer transition" title="Vücut ölçümü pinlerini 3D modelde göster">
+                    Ölçülerim
+                  </button>
+                  <button type="button" id="btn-camera-reset" class="px-2.5 py-1 rounded-lg bg-white/90 hover:bg-white border border-stone-300 text-[11px] font-semibold text-mistral-ink shadow-2xs cursor-pointer transition" title="Kamerayı sıfırla">
+                    Sıfırla
+                  </button>
+                </div>
+
+                <div class="ep-stage-hint text-[10px] text-mistral-stone">
+                  Sürükle: Döndür &bull; Kaydır: Yakınlaştır &bull; Kasa Tıkla: İzole Et
+                </div>
+              </div>
+
+              <!-- Oynatma Kontrolleri -->
+              <div class="flex flex-wrap items-center gap-3 p-3 rounded-xl bg-stone-50 border border-mistral-hairline">
+                <button type="button" id="btn-play-pause" class="px-3 py-1.5 rounded-lg bg-mistral-ink text-white text-xs font-bold cursor-pointer transition shrink-0">
+                  Duraklat
+                </button>
+                <div class="flex-1 min-w-[120px] flex items-center gap-2">
+                  <input type="range" id="player-scrubber" min="0" max="100" value="0" class="w-full accent-orange-600 cursor-pointer" aria-label="Kare kaydırıcı" />
+                  <span id="player-frame-label" class="text-[11px] font-mono text-mistral-stone whitespace-nowrap">0/0</span>
+                </div>
+                <select id="player-speed" class="px-2 py-1.5 rounded-lg bg-white border border-mistral-hairline text-xs font-semibold text-mistral-ink cursor-pointer" aria-label="Oynatma hızı">
+                  <option value="0.25">0.25x</option>
+                  <option value="0.5">0.5x</option>
+                  <option value="1" selected>1x</option>
+                  <option value="1.5">1.5x</option>
+                </select>
+              </div>
+
+              <!-- Çalışan Kaslar (Tek Kas İzolasyonu) -->
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] uppercase font-bold tracking-wider text-mistral-stone">Bu Harekette Çalışan Kaslar (Tıkla &amp; İzole Et)</span>
+                  <button type="button" id="btn-muscle-all-active" class="text-[11px] text-mistral-orange font-semibold cursor-pointer hover:underline">Tümünü Göster</button>
+                </div>
+                <div id="player-muscles-bar" class="flex flex-wrap gap-1.5"></div>
+              </div>
+
+              <!-- Doğru Form vs. Yaygın Hatalar -->
+              <div class="space-y-2 pt-2 border-t border-mistral-hairline">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-[11px] uppercase font-bold tracking-wider text-mistral-stone">Doğru Form &amp; Yaygın Hata Karşılaştırması</span>
+                  <div class="flex items-center gap-1" id="mistake-polarity-bar">
+                    <button type="button" id="btn-form-wrong" class="ep-pol-btn active-bad px-2.5 py-0.5 rounded text-[11px] font-bold cursor-pointer hidden">Hatalı Form</button>
+                    <button type="button" id="btn-form-good" class="ep-pol-btn px-2.5 py-0.5 rounded text-[11px] font-bold cursor-pointer hidden">Doğru Form</button>
+                  </div>
+                </div>
+                <div id="player-mistakes-bar" class="flex flex-wrap gap-1.5"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SAĞ: 2D SVG HARİTA + FİLTRELER (5 Kolon) -->
+          <div class="lg:col-span-5 space-y-4">
+
+            <!-- 2D Ön/Arka SVG Harita -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-white border border-mistral-hairline shadow-sm space-y-3">
+              <div class="flex items-center justify-between pb-2 border-b border-mistral-hairline">
+                <span class="text-xs uppercase font-bold tracking-wider text-mistral-stone">2D Kas Haritası</span>
+                <div class="flex items-center gap-1 p-1 rounded-lg bg-stone-100 border border-stone-200 text-xs">
+                  <button type="button" id="btn-view-front" class="ep-seg-btn active px-2.5 py-1 rounded-md font-semibold cursor-pointer transition">Ön</button>
+                  <button type="button" id="btn-view-back" class="ep-seg-btn px-2.5 py-1 rounded-md font-semibold cursor-pointer transition">Arka</button>
+                </div>
+              </div>
+
+              <div class="anatomy-svg-box w-full rounded-xl p-4 flex items-center justify-center min-h-[260px] select-none">
+                <svg id="anatomy-svg-front" viewBox="0 0 200 320" class="w-full max-w-[175px] h-auto drop-shadow-sm">
+                  <circle cx="100" cy="28" r="17" fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5"/>
+                  <rect x="92" y="45" width="16" height="14" rx="4" data-muscle="neck" class="muscle-group-shape"><title>Boyun / Neck</title></rect>
+                  <path d="M72,58 L128,58 L116,66 L84,66 Z" data-muscle="traps" class="muscle-group-shape"><title>Trapez / Traps</title></path>
+                  <path d="M68,61 C56,64 49,75 51,89 C57,91 67,85 70,73 Z" data-muscle="front-delts" class="muscle-group-shape"><title>Ön Omuz / Front Delts</title></path>
+                  <path d="M132,61 C144,64 151,75 149,89 C143,91 133,85 130,73 Z" data-muscle="front-delts" class="muscle-group-shape"><title>Ön Omuz / Front Delts</title></path>
+                  <path d="M51,66 C45,74 44,86 49,92 L54,88 C52,80 54,72 58,66 Z" data-muscle="side-delts" class="muscle-group-shape"><title>Yan Omuz / Side Delts</title></path>
+                  <path d="M149,66 C155,74 156,86 151,92 L146,88 C148,80 146,72 142,66 Z" data-muscle="side-delts" class="muscle-group-shape"><title>Yan Omuz / Side Delts</title></path>
+                  <path d="M72,66 C86,66 98,72 98,92 C85,94 72,88 70,76 Z" data-muscle="chest" class="muscle-group-shape"><title>Göğüs / Chest</title></path>
+                  <path d="M128,66 C114,66 102,72 102,92 C115,94 128,88 130,76 Z" data-muscle="chest" class="muscle-group-shape"><title>Göğüs / Chest</title></path>
+                  <rect x="44" y="93" width="13" height="28" rx="6" data-muscle="biceps" class="muscle-group-shape"><title>Pazı / Biceps</title></rect>
+                  <rect x="143" y="93" width="13" height="28" rx="6" data-muscle="biceps" class="muscle-group-shape"><title>Pazı / Biceps</title></rect>
+                  <rect x="40" y="123" width="12" height="30" rx="5" data-muscle="forearms" class="muscle-group-shape"><title>Ön Kol / Forearms</title></rect>
+                  <rect x="148" y="123" width="12" height="30" rx="5" data-muscle="forearms" class="muscle-group-shape"><title>Ön Kol / Forearms</title></rect>
+                  <path d="M84,96 L116,96 L113,138 L87,138 Z" data-muscle="core" class="muscle-group-shape"><title>Karın / Core</title></path>
+                  <path d="M73,98 L83,98 L85,138 L76,134 Z" data-muscle="obliques" class="muscle-group-shape"><title>Yan Karın / Obliques</title></path>
+                  <path d="M127,98 L117,98 L115,138 L124,134 Z" data-muscle="obliques" class="muscle-group-shape"><title>Yan Karın / Obliques</title></path>
+                  <path d="M76,140 L98,140 L96,154 L76,152 Z" data-muscle="hip-flexors" class="muscle-group-shape"><title>Kalça Fleksörleri / Hip Flexors</title></path>
+                  <path d="M124,140 L102,140 L104,154 L124,152 Z" data-muscle="hip-flexors" class="muscle-group-shape"><title>Kalça Fleksörleri / Hip Flexors</title></path>
+                  <path d="M73,154 L90,154 L88,224 L72,220 Z" data-muscle="quads" class="muscle-group-shape"><title>Ön Bacak / Quads</title></path>
+                  <path d="M127,154 L110,154 L112,224 L128,220 Z" data-muscle="quads" class="muscle-group-shape"><title>Ön Bacak / Quads</title></path>
+                  <path d="M91,156 L99,156 L96,216 L89,214 Z" data-muscle="adductors" class="muscle-group-shape"><title>İç Bacak / Adductors</title></path>
+                  <path d="M109,156 L101,156 L104,216 L111,214 Z" data-muscle="adductors" class="muscle-group-shape"><title>İç Bacak / Adductors</title></path>
+                  <rect x="68" y="156" width="6" height="28" rx="3" data-muscle="abductors" class="muscle-group-shape"><title>Dış Kalça / Abductors</title></rect>
+                  <rect x="126" y="156" width="6" height="28" rx="3" data-muscle="abductors" class="muscle-group-shape"><title>Dış Kalça / Abductors</title></rect>
+                  <rect x="74" y="232" width="14" height="52" rx="6" data-muscle="tibialis" class="muscle-group-shape"><title>Ön Kaval / Tibialis</title></rect>
+                  <rect x="112" y="232" width="14" height="52" rx="6" data-muscle="tibialis" class="muscle-group-shape"><title>Ön Kaval / Tibialis</title></rect>
+                </svg>
+
+                <svg id="anatomy-svg-back" viewBox="0 0 200 320" class="w-full max-w-[175px] h-auto drop-shadow-sm hidden">
+                  <circle cx="100" cy="28" r="17" fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5"/>
+                  <rect x="92" y="45" width="16" height="14" rx="4" data-muscle="neck" class="muscle-group-shape"><title>Boyun / Neck</title></rect>
+                  <path d="M74,56 L126,56 L114,76 L86,76 Z" data-muscle="traps" class="muscle-group-shape"><title>Trapez / Traps</title></path>
+                  <path d="M68,61 C56,64 49,75 51,89 C57,91 67,85 70,73 Z" data-muscle="rear-delts" class="muscle-group-shape"><title>Arka Omuz / Rear Delts</title></path>
+                  <path d="M132,61 C144,64 151,75 149,89 C143,91 133,85 130,73 Z" data-muscle="rear-delts" class="muscle-group-shape"><title>Arka Omuz / Rear Delts</title></path>
+                  <path d="M84,77 L116,77 L112,96 L88,96 Z" data-muscle="upper-back" class="muscle-group-shape"><title>Üst Sırt / Upper Back</title></path>
+                  <path d="M71,76 L84,79 L87,120 L77,114 Z" data-muscle="lats" class="muscle-group-shape"><title>Kanat / Lats</title></path>
+                  <path d="M129,76 L116,79 L113,120 L123,114 Z" data-muscle="lats" class="muscle-group-shape"><title>Kanat / Lats</title></path>
+                  <rect x="44" y="93" width="13" height="28" rx="6" data-muscle="triceps" class="muscle-group-shape"><title>Arka Kol / Triceps</title></rect>
+                  <rect x="143" y="93" width="13" height="28" rx="6" data-muscle="triceps" class="muscle-group-shape"><title>Arka Kol / Triceps</title></rect>
+                  <rect x="40" y="123" width="12" height="30" rx="5" data-muscle="forearms" class="muscle-group-shape"><title>Ön Kol / Forearms</title></rect>
+                  <rect x="148" y="123" width="12" height="30" rx="5" data-muscle="forearms" class="muscle-group-shape"><title>Ön Kol / Forearms</title></rect>
+                  <rect x="85" y="100" width="30" height="38" rx="6" data-muscle="lower-back" class="muscle-group-shape"><title>Bel / Lower Back</title></rect>
+                  <path d="M73,142 C73,142 97,142 99,176 C80,178 70,166 73,142 Z" data-muscle="glutes" class="muscle-group-shape"><title>Kalça / Glutes</title></path>
+                  <path d="M127,142 C127,142 103,142 101,176 C120,178 130,166 127,142 Z" data-muscle="glutes" class="muscle-group-shape"><title>Kalça / Glutes</title></path>
+                  <path d="M75,180 L96,180 L93,225 L73,220 Z" data-muscle="hamstrings" class="muscle-group-shape"><title>Arka Bacak / Hamstrings</title></path>
+                  <path d="M104,180 L125,180 L127,220 L107,225 Z" data-muscle="hamstrings" class="muscle-group-shape"><title>Arka Bacak / Hamstrings</title></path>
+                  <rect x="74" y="232" width="15" height="52" rx="6" data-muscle="calves" class="muscle-group-shape"><title>Kalf / Calves</title></rect>
+                  <rect x="111" y="232" width="15" height="52" rx="6" data-muscle="calves" class="muscle-group-shape"><title>Kalf / Calves</title></rect>
+                </svg>
+              </div>
+              <div id="selected-muscle-info" class="text-xs text-mistral-slate">
+                <strong class="text-mistral-ink">Tüm Kaslar:</strong> Arama kutusu Türkçe ve İngilizce (örn: <em>göğüs / chest</em>) çalışır.
+              </div>
+            </div>
+
+            <!-- Arama + Alet/Aletsiz Filtresi -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-white border border-mistral-hairline shadow-sm space-y-3">
+              <div class="relative">
+                <input type="text" id="exercise-search-input" placeholder="Hareket veya kas ara (Squat, Göğüs, Chest, Bel)..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-stone-50 border border-mistral-hairline text-xs text-mistral-ink placeholder:text-mistral-stone focus:outline-none focus:border-mistral-orange transition" />
+                <svg class="w-4 h-4 absolute left-2.5 top-2.5 text-mistral-stone pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              </div>
+
+              <div>
+                <span class="text-[11px] uppercase font-bold tracking-wider text-mistral-stone block mb-1.5">Alet &amp; Aletsiz Filtresi</span>
+                <div id="equipment-filter-bar" class="flex flex-wrap gap-1.5"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 22 Çift Dilli Kas Çipi -->
+        <div class="p-4 sm:p-5 rounded-2xl bg-white border border-mistral-hairline shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs uppercase font-bold tracking-wider text-mistral-stone">Kas Grupları (Türkçe / English — 22 Grup)</span>
+            <button type="button" id="btn-clear-filters" class="text-[11px] font-semibold text-mistral-orange hover:underline cursor-pointer">Filtreleri Sıfırla</button>
+          </div>
+          <div id="muscle-chips-container" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- KİŞİSEL ANTRENMAN PROGRAMIM -->
+        <div id="workout-routine-section" class="p-5 sm:p-6 rounded-2xl bg-white border-2 border-mistral-orange/40 shadow-sm space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-mistral-hairline">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-xl font-bold font-editorial text-mistral-ink tracking-tight">Kişisel Antrenman Programım</h2>
+                <span id="routine-count-badge" class="px-2.5 py-0.5 rounded-full bg-mistral-orange text-white text-xs font-bold font-mono">0 Egzersiz</span>
+              </div>
+              <p class="text-xs text-mistral-slate mt-0.5">
+                Birden fazla program oluşturun, set/tekrar/ağırlık/dinlenme düzenleyin, paylaşın veya dışa aktarın.
+              </p>
+            </div>
+
+            <!-- Çoklu Program Seçici -->
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="program-selector" class="px-3 py-1.5 rounded-lg bg-stone-50 border border-mistral-hairline text-xs font-bold text-mistral-ink cursor-pointer" aria-label="Aktif program"></select>
+              <button type="button" id="btn-program-new" class="px-2.5 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold cursor-pointer">+ Yeni</button>
+              <button type="button" id="btn-program-rename" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-mistral-cream border border-mistral-hairline text-xs font-semibold text-mistral-ink cursor-pointer">Adlandır</button>
+              <button type="button" id="btn-program-delete" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-xs font-semibold text-rose-700 cursor-pointer">Sil</button>
+            </div>
+          </div>
+
+          <!-- Monorepo Oturum Kapısı (Giriş Yapılmamışsa) -->
+          <div id="monorepo-auth-gate" class="hidden p-5 rounded-xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="text-xs text-amber-950">
+              <strong class="font-bold block text-sm mb-0.5">Kaydetmek için giriş yapın</strong>
+              Monorepo sürümünde programlarınız ve vücut ölçümleriniz tarayıcı belleğinde (localStorage) tutulmaz; yalnızca hesabınıza bağlı veritabanında güvenle saklanır.
+            </div>
+            <a href="/auth" class="px-4 py-2 rounded-xl bg-mistral-orange hover:opacity-90 text-white text-xs font-bold whitespace-nowrap text-center">Giriş Yap / Kayıt Ol</a>
+          </div>
+
+          <!-- Dışa Aktarma & Paylaşım Butonları -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-share-link" class="px-3 py-1.5 rounded-lg bg-mistral-orange hover:opacity-90 text-white text-xs font-bold cursor-pointer transition">Link Paylaş</button>
+            <button type="button" id="btn-export-print" class="px-3 py-1.5 rounded-lg bg-white border border-mistral-hairline hover:bg-mistral-cream text-mistral-ink text-xs font-semibold cursor-pointer transition">Yazdır / PDF</button>
+            <button type="button" id="btn-export-md" class="px-3 py-1.5 rounded-lg bg-white border border-mistral-hairline hover:bg-mistral-cream text-mistral-ink text-xs font-semibold cursor-pointer transition">Markdown Kopyala</button>
+            <button type="button" id="btn-export-csv" class="px-3 py-1.5 rounded-lg bg-white border border-mistral-hairline hover:bg-mistral-cream text-mistral-ink text-xs font-semibold cursor-pointer transition">CSV İndir</button>
+            <button type="button" id="btn-export-json" class="px-3 py-1.5 rounded-lg bg-white border border-mistral-hairline hover:bg-mistral-cream text-mistral-ink text-xs font-semibold cursor-pointer transition">JSON İndir</button>
+            <label class="px-3 py-1.5 rounded-lg bg-white border border-mistral-hairline hover:bg-mistral-cream text-mistral-ink text-xs font-semibold cursor-pointer transition">
+              <span>JSON İçe Aktar</span>
+              <input type="file" id="input-import-json" accept="application/json,.json" class="hidden" />
+            </label>
+            <button type="button" id="btn-clear-routine" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold cursor-pointer transition ml-auto">Listeyi Temizle</button>
+          </div>
+
+          <div id="routine-items-container"></div>
+
+          <div id="routine-summary-bar" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-mistral-hairline text-center text-xs">
+            <div class="p-2.5 rounded-lg bg-stone-50 border border-mistral-hairline">
+              <span class="text-mistral-stone block text-[10px]">Toplam Egzersiz</span>
+              <strong id="stat-routine-exercises" class="text-sm font-bold text-mistral-ink">0</strong>
+            </div>
+            <div class="p-2.5 rounded-lg bg-stone-50 border border-mistral-hairline">
+              <span class="text-mistral-stone block text-[10px]">Toplam Set</span>
+              <strong id="stat-routine-sets" class="text-sm font-bold text-mistral-orange">0</strong>
+            </div>
+            <div class="p-2.5 rounded-lg bg-stone-50 border border-mistral-hairline">
+              <span class="text-mistral-stone block text-[10px]">Tahmini Süre</span>
+              <strong id="stat-routine-time" class="text-sm font-bold text-mistral-ink">~0 dk</strong>
+            </div>
+            <div class="p-2.5 rounded-lg bg-stone-50 border border-mistral-hairline">
+              <span class="text-mistral-stone block text-[10px]">Çalışan Kaslar</span>
+              <strong id="stat-routine-muscles" class="text-sm font-bold text-emerald-700 truncate block">-</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- EGZERSİZ KATALOĞU -->
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-mistral-hairline">
+            <div class="flex items-center gap-2">
+              <h2 class="text-xl font-bold font-editorial text-mistral-ink tracking-tight">Egzersiz Kataloğu</h2>
+              <span id="exercise-count-label" class="text-xs px-2.5 py-0.5 rounded-full bg-mistral-cream text-mistral-ink border border-mistral-beige-deep font-semibold">Yükleniyor...</span>
+            </div>
+            <span class="text-[11px] text-mistral-stone">Tıklayarak 3D oynatıcıda önizleyebilirsiniz.</span>
+          </div>
+
+          <div id="exercises-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+          <div id="catalog-load-more-wrap" class="hidden text-center pt-2">
+            <button type="button" id="btn-load-more" class="px-6 py-2.5 rounded-xl bg-white hover:bg-mistral-cream border border-mistral-hairline text-xs font-bold text-mistral-ink cursor-pointer transition shadow-2xs">
+              Daha Fazla Göster
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- SEKME 2: ÖLÇÜMLERİM (YALNIZCA MONOREPO - DB DESTEKLİ)      -->
+      <!-- ========================================================= -->
+      <div id="panel-measurements" data-monorepo-only="true" class="hidden space-y-6">
+
+        <!-- Giriş Yapılmamışsa -->
+        <div id="meas-auth-gate" class="hidden p-8 rounded-2xl bg-white border border-mistral-hairline text-center space-y-3">
+          <h2 class="text-lg font-bold font-editorial text-mistral-ink">Ölçümlerim Hesabınızda Saklanır</h2>
+          <p class="text-xs text-mistral-slate max-w-md mx-auto">
+            Vücut ölçülerinizi periyodik olarak kaydetmek, iki tarih arasında karşılaştırmak, 3D model üzerinde görmek ve grafiklerle takip etmek için giriş yapın.
+          </p>
+          <a href="/auth" class="inline-block px-5 py-2.5 rounded-xl bg-mistral-orange text-white text-xs font-bold">Giriş Yap / Kayıt Ol</a>
+        </div>
+
+        <!-- Giriş Yapılmışsa -->
+        <div id="meas-workspace" class="hidden space-y-6">
+
+          <!-- KVKK m.6 / m.10 Aydınlatma ve Açık Rıza Kutusu -->
+          <div id="meas-consent-box" class="p-5 rounded-2xl bg-amber-50 border border-amber-200 space-y-3 text-xs text-amber-950">
+            <div class="font-bold text-sm text-amber-900">KVKK m.6 &amp; m.10 — Vücut Ölçümleri Aydınlatma ve Açık Rıza</div>
+            <p class="leading-relaxed">
+              Vücut ölçümü ve ağırlık verileriniz, yalnızca kendi hesabınız altında kişisel gelişim takibiniz amacıyla RLS korumalı veritabanında saklanır; hiçbir üçüncü tarafla paylaşılmaz veya reklam/analitik amaçlı işlenmez. Detaylı bilgi için <a href="/aydinlatma-metni" class="underline font-semibold">Aydınlatma Metni</a> sayfasını inceleyebilirsiniz. Bu özellik tamamen isteğe bağlıdır; rıza vermeseniz de Egzersiz &amp; Program modülünü kullanabilirsiniz.
+            </p>
+            <label class="flex items-start gap-2 cursor-pointer select-none">
+              <input type="checkbox" id="chk-meas-consent" class="mt-0.5 accent-orange-600" />
+              <span>Vücut ölçümü verilerimin hesabıma bağlı olarak kaydedilmesine ve 3D/grafik takibi için işlenmesine açık rıza veriyorum. <em>(İsteğe bağlı — dilediğiniz an silebilirsiniz.)</em></span>
+            </label>
+          </div>
+
+          <!-- Yeni Ölçüm Giriş Formu -->
+          <form id="meas-form" class="p-5 sm:p-6 rounded-2xl bg-white border border-mistral-hairline shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-mistral-hairline">
+              <h2 class="text-lg font-bold font-editorial text-mistral-ink">Yeni Vücut Ölçümü Ekle</h2>
+              <span class="text-[11px] text-mistral-stone">Birimler: Ağırlık (kg), Çevre ölçüleri (cm)</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 text-xs">
+              <label class="space-y-1 block"><span class="font-semibold text-mistral-slate">Tarih</span><input type="date" id="mf-date" required class="w-full px-2.5 py-2 rounded-lg bg-stone-50 border border-mistral-hairline" /></label>
+              <label class="space-y-1 block"><span class="font-semibold text-mistral-slate">Ağırlık (kg)</span><input type="number" id="mf-weight" step="0.1" min="20" max="350" placeholder="78.5" class="w-full px-2.5 py-2 rounded-lg bg-stone-50 border border-mistral-hairline" /></label>
+              <label class="space-y-1 block"><span class="font-semibold text-mistral-slate">Boyun (cm)</span><input type="number" id="mf-neck" step="0.1" min="15" max="80" placeholder="39" class="w-full px-2.5 py-2 rounded-lg bg-stone-50 border border-mistral-hairline" /></label>
+              <label class="space-y-1 block"><span class="font-semibold text-mistral-slate">Omuz (cm)</span><input type="number" id="mf-shoulders" step="0.1" min="60" max="200" placeholder="118" class="w-full px-2.5 py-2 rounded-lg bg-stone-50 border border-mistral-hairline" /></label>
+              <label class="space-y-1 block"><span class="font-semibold text-mistral-slate">Göğüs (cm)</span><input type="number" id="mf-chest" step="0.1" min="50" max="200" placeholder="102" class="w-full px-2.5 py-2 rounded-lg bg-stone-50 border border-mistral-hairline" /></label>
+              <label class="space-y-1 block"><span class="font-semibold text-mistral-slate">Bel (cm)</span><input type="number" id="mf-waist" step="0.1" min="40" max="200" placeholder="84" class="w-full px-2.5 py-2 rounded-lg bg-stone-50 border border-mistral-hairline" /></label>
+              <label class="space-y-1 block"><span class="font-semibold text-mistral-slate">Kalça (cm)</span><input type="number" id="mf-hips" step="0.1" min="50" max="220" placeholder="98" class="w-full px-2.5 py-2 rounded-lg bg-stone-50 border border-mistral-hairline" /></label>
+              <label class="space-y-1 block"><span class="font-semibold text-mistral-slate">Sol Kol (cm)</span><input type="number" id="mf-armL" step="0.1" min="15" max="80" placeholder="35" class="w-full px-2.5 py-2 rounded-lg bg-stone-50 border border-mistral-hairline" /></label>
+              <label class="space-y-1 block"><span class="font-semibold text-mistral-slate">Sağ Kol (cm)</span><input type="number" id="mf-armR" step="0.1" min="15" max="80" placeholder="35.5" class="w-full px-2.5 py-2 rounded-lg bg-stone-50 border border-mistral-hairline" /></label>
+              <label class="space-y-1 block"><span class="font-semibold text-mistral-slate">Ön Kol (cm)</span><input type="number" id="mf-forearm" step="0.1" min="15" max="60" placeholder="28" class="w-full px-2.5 py-2 rounded-lg bg-stone-50 border border-mistral-hairline" /></label>
+              <label class="space-y-1 block"><span class="font-semibold text-mistral-slate">Sol Bacak (cm)</span><input type="number" id="mf-thighL" step="0.1" min="30" max="120" placeholder="56" class="w-full px-2.5 py-2 rounded-lg bg-stone-50 border border-mistral-hairline" /></label>
+              <label class="space-y-1 block"><span class="font-semibold text-mistral-slate">Sağ Bacak (cm)</span><input type="number" id="mf-thighR" step="0.1" min="30" max="120" placeholder="56.5" class="w-full px-2.5 py-2 rounded-lg bg-stone-50 border border-mistral-hairline" /></label>
+              <label class="space-y-1 block"><span class="font-semibold text-mistral-slate">Kalf (cm)</span><input type="number" id="mf-calf" step="0.1" min="20" max="80" placeholder="38" class="w-full px-2.5 py-2 rounded-lg bg-stone-50 border border-mistral-hairline" /></label>
+              <label class="space-y-1 block sm:col-span-2"><span class="font-semibold text-mistral-slate">Kısa Not (opsiyonel)</span><input type="text" id="mf-note" maxlength="80" placeholder="Sabah aç karnına" class="w-full px-2.5 py-2 rounded-lg bg-stone-50 border border-mistral-hairline" /></label>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+              <span id="meas-quota-info" class="text-[11px] font-mono text-mistral-stone">Veri boyutu: 0 / 16 KB</span>
+              <button type="submit" id="btn-save-meas" class="px-5 py-2 rounded-xl bg-mistral-orange hover:opacity-90 text-white text-xs font-bold cursor-pointer transition">Ölçümü Kaydet</button>
+            </div>
+          </form>
+
+          <!-- Seçmeli Karşılaştırma -->
+          <div class="p-5 sm:p-6 rounded-2xl bg-white border border-mistral-hairline shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-mistral-hairline">
+              <h2 class="text-lg font-bold font-editorial text-mistral-ink">Seçmeli Ölçüm Karşılaştırması</h2>
+              <button type="button" id="btn-show-compare-3d" class="px-3.5 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold cursor-pointer transition">
+                3D Modelde Göster (Δ Pinler)
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <label class="space-y-1 block">
+                <span class="font-semibold text-mistral-slate">Eski / Referans Ölçüm (A)</span>
+                <select id="cmp-select-a" class="w-full px-3 py-2 rounded-lg bg-stone-50 border border-mistral-hairline font-semibold"></select>
+              </label>
+              <label class="space-y-1 block">
+                <span class="font-semibold text-mistral-slate">Güncel / Hedef Ölçüm (B)</span>
+                <select id="cmp-select-b" class="w-full px-3 py-2 rounded-lg bg-stone-50 border border-mistral-hairline font-semibold"></select>
+              </label>
+            </div>
+
+            <div id="meas-compare-table" class="overflow-x-auto"></div>
+          </div>
+
+          <!-- Saf SVG Değişim Grafikleri -->
+          <div class="p-5 sm:p-6 rounded-2xl bg-white border border-mistral-hairline shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-mistral-hairline">
+              <h2 class="text-lg font-bold font-editorial text-mistral-ink">Değişim Grafikleri</h2>
+              <select id="chart-metric-select" class="px-3 py-1.5 rounded-lg bg-stone-50 border border-mistral-hairline text-xs font-bold cursor-pointer"></select>
+            </div>
+            <div id="meas-chart-stats" class="grid grid-cols-3 gap-3 text-center text-xs"></div>
+            <div id="meas-chart-wrap" class="ep-chart-wrap rounded-xl bg-stone-50 border border-mistral-hairline p-3"></div>
+          </div>
+
+          <!-- Ölçüm Geçmişi & KVKK DSAR -->
+          <div class="p-5 sm:p-6 rounded-2xl bg-white border border-mistral-hairline shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-mistral-hairline">
+              <h2 class="text-lg font-bold font-editorial text-mistral-ink">Ölçüm Geçmişi</h2>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="btn-meas-export-csv" class="px-3 py-1.5 rounded-lg bg-white border border-mistral-hairline hover:bg-mistral-cream text-xs font-semibold cursor-pointer">CSV İndir</button>
+                <button type="button" id="btn-meas-export-json" class="px-3 py-1.5 rounded-lg bg-white border border-mistral-hairline hover:bg-mistral-cream text-xs font-semibold cursor-pointer">JSON İndir</button>
+                <button type="button" id="btn-meas-delete-all" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold cursor-pointer">Tüm Ölçümlerimi Kalıcı Sil</button>
+              </div>
+            </div>
+            <div id="meas-history-list" class="overflow-x-auto"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alt Bilgilendirme (Tıbbi Uyarı + KVKK + MIT/gym3d) -->
+      <div class="mt-12 p-4 rounded-xl bg-stone-50 border border-mistral-hairline text-[11px] text-mistral-stone flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <span><strong>Uyarı:</strong> Bu uygulama tıbbi tavsiye niteliği taşımaz. Kas renkleri çalışan bölgeleri yaklaşık olarak gösterir.</span>
+        <span class="flex items-center gap-3 shrink-0">
+          <a href="/aydinlatma-metni" class="underline hover:text-mistral-ink">Aydınlatma Metni</a>
+          <button type="button" id="btn-footer-license" class="underline hover:text-mistral-ink cursor-pointer">MIT &amp; gym3d Lisansları</button>
+        </span>
+      </div>
+
+      <!-- LİSANS & KAYNAK MODALI -->
+      <div id="license-modal" class="custom-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-mistral-hairline p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+          <div class="flex items-center justify-between border-b border-mistral-hairline pb-3">
+            <h3 class="text-lg font-bold font-editorial text-mistral-ink">Açık Kaynak Lisans &amp; Kaynak Bildirimi</h3>
+            <button type="button" id="btn-close-license" class="w-8 h-8 rounded-lg bg-stone-100 hover:bg-stone-200 text-mistral-ink font-bold cursor-pointer">&times;</button>
+          </div>
+          <div class="text-xs text-mistral-slate space-y-3 leading-relaxed">
+            <p>
+              3D egzersiz hareket verileri, vücut modelleri ve ekipman geometrileri <strong>MIT Lisanslı</strong> <em>talktofit-3d-exercises</em> açık kaynak çalışmasından alınmıştır (isim ve logo kullanılmamıştır).
+            </p>
+            <div class="p-3 rounded-xl bg-stone-50 border border-mistral-hairline font-mono text-[10px] space-y-2">
+              <div><strong>talktofit-3d-exercises (MIT License)</strong></div>
+              <div>Copyright (c) Cihat Aykas. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files, to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, subject to the MIT License conditions.</div>
+            </div>
+            <div class="p-3 rounded-xl bg-stone-50 border border-mistral-hairline font-mono text-[10px] space-y-2">
+              <div><strong>gym3d equipment models (MIT License)</strong></div>
+              <div>Copyright (c) devteamdrew. The gym machines and benches (equipment/gym-*) are licensed under the MIT License.</div>
+            </div>
+            <p class="text-[11px] text-mistral-stone">
+              Bu uygulama hiçbir harici JavaScript kütüphanesi (Three.js vb.) kullanmadan saf WebGL2 ve Vanilla JS ile geliştirilmiştir.
+            </p>
+          </div>
+        </div>
+      </div>
+  </main>
+
+  <div class="sunset-stripe mt-auto"></div>
+  <footer class="bg-mistral-cream border-t border-mistral-beige-deep py-5 px-4 sm:px-6 text-mistral-slate text-xs">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>MK Studio · Zero-Backend Standalone Edition (Veriler yalnızca tarayıcınızda saklanır)</span>
+      <a href="https://github.com/melihkarasu" target="_blank" rel="noopener noreferrer" class="hover:text-mistral-orange transition font-medium">GitHub Profilim &rarr;</a>
+    </div>
+  </footer>
+  <script src="js/app.js" defer></script>
+</body>
+</html>

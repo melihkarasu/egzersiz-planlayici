@@ -1,0 +1,254 @@
+/* Egzersiz Planlayıcı — Sıfır Bağımlılıklı 3D + Program + Ölçümlerim */
+
+.ep-tab-btn {
+  background-color: #ffffff;
+  color: #525252;
+  border: 1px solid #e5e2d9;
+}
+
+.ep-tab-btn:hover {
+  background-color: #f8f6f0;
+  color: #1f1f1f;
+}
+
+.ep-tab-btn.active {
+  background-color: #1f1f1f;
+  color: #ffffff;
+  border-color: #1f1f1f;
+}
+
+.ep-seg-btn {
+  background: transparent;
+  color: #525252;
+}
+
+.ep-seg-btn.active {
+  background: #1f1f1f;
+  color: #ffffff;
+}
+
+.ep-stage {
+  height: 430px;
+  background: radial-gradient(circle at 50% 35%, #fcfbf7 0%, #eae4d4 100%);
+  touch-action: none;
+}
+
+@media (max-width: 640px) {
+  .ep-stage {
+    height: 340px;
+  }
+}
+
+.ep-canvas {
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.ep-canvas:active {
+  cursor: grabbing;
+}
+
+.ep-stage-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(248, 246, 240, 0.88);
+  z-index: 15;
+}
+
+.ep-spinner {
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  border: 3px solid #e6d5a8;
+  border-top-color: #fa520f;
+  animation: ep-spin 0.8s linear infinite;
+}
+
+@keyframes ep-spin {
+  to { transform: rotate(360deg); }
+}
+
+.ep-stage-top-actions {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 10;
+}
+
+.ep-stage-hint {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid #e5e2d9;
+  border-radius: 9999px;
+  padding: 2px 10px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 8;
+}
+
+/* 3D Ölçüm Pinleri Katmanı */
+.ep-pin-overlay {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 9;
+}
+
+.ep-meas-pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  background: rgba(31, 31, 31, 0.88);
+  color: #ffffff;
+  font-size: 10px;
+  line-height: 1.3;
+  font-weight: 700;
+  white-space: nowrap;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  will-change: transform;
+}
+
+.ep-meas-pin-delta-pos {
+  color: #4ade80;
+}
+
+.ep-meas-pin-delta-neg {
+  color: #fb923c;
+}
+
+/* Kas & Hata Çipleri */
+.muscle-chip-btn {
+  transition: all 0.15s ease-in-out;
+}
+
+.muscle-chip-btn.active {
+  background-color: #1f1f1f;
+  color: #ffffff;
+  border-color: #1f1f1f;
+}
+
+.ep-equip-btn.active {
+  background-color: #fa520f;
+  color: #ffffff;
+  border-color: #fa520f;
+}
+
+.ep-muscle-pill {
+  border: 1px solid #e5e2d9;
+  background: #f8f6f0;
+  color: #1f1f1f;
+}
+
+.ep-muscle-pill.active {
+  background: #fa520f;
+  color: #ffffff;
+  border-color: #fa520f;
+}
+
+.ep-mistake-pill {
+  border: 1px solid #e5e2d9;
+  background: #ffffff;
+  color: #44403c;
+}
+
+.ep-mistake-pill.active-bad {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #dc2626;
+}
+
+.ep-mistake-pill.active-good {
+  background: #059669;
+  color: #ffffff;
+  border-color: #059669;
+}
+
+.ep-pol-btn {
+  border: 1px solid #e5e2d9;
+  background: #ffffff;
+  color: #525252;
+}
+
+.ep-pol-btn.active-bad {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #dc2626;
+}
+
+.ep-pol-btn.active-good {
+  background: #059669;
+  color: #ffffff;
+  border-color: #059669;
+}
+
+/* 2D SVG Anatomi */
+.anatomy-svg-box {
+  background: radial-gradient(circle, #f8f6f0 0%, #ede8dc 100%);
+  border: 1px solid #e6d5a8;
+}
+
+.muscle-group-shape {
+  cursor: pointer;
+  transition: fill 0.18s ease, filter 0.18s ease;
+  fill: #d1d5db;
+  stroke: #ffffff;
+  stroke-width: 1.4;
+}
+
+.muscle-group-shape:hover {
+  fill: #ffa110;
+}
+
+.muscle-group-shape.active {
+  fill: #fa520f;
+  filter: drop-shadow(0 0 5px rgba(250, 82, 15, 0.55));
+}
+
+/* Egzersiz Kartları */
+.exercise-card {
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.exercise-card:hover {
+  transform: translateY(-2px);
+  border-color: #fa520f;
+  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.08);
+}
+
+.exercise-card.is-playing {
+  border-color: #fa520f;
+  box-shadow: 0 0 0 2px rgba(250, 82, 15, 0.25);
+}
+
+/* Grafik & Karşılaştırma */
+.ep-chart-wrap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.ep-delta-pos {
+  color: #047857;
+  font-weight: 700;
+}
+
+.ep-delta-neg {
+  color: #c2410c;
+  font-weight: 700;
+}
+
+.ep-delta-zero {
+  color: #78716c;
+}
+
+.custom-modal-backdrop {
+  background: rgba(31, 31, 31, 0.7);
+  backdrop-filter: blur(4px);
+}
