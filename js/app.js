@@ -98,6 +98,7 @@ if (typeof window.saveAppUserData !== 'function') window.saveAppUserData = async
 
   // Durum
   let activeDataBaseUrl = MONOREPO_DATA_URL;
+  let equipmentMap = Object.create(null);
   let catalog = [];
   let catalogById = Object.create(null);
   let filteredExercises = [];
@@ -438,7 +439,9 @@ if (typeof window.saveAppUserData !== 'function') window.saveAppUserData = async
       };
       return { id: info.id, en: info.en, tr: info.tr, share: Number(m.share) || 0 };
     });
-    const equipId = classifyEquipment(raw);
+    const equipId = (Object.hasOwn(equipmentMap, raw.id) && EQUIP_LABEL_BY_ID[equipmentMap[raw.id]])
+      ? equipmentMap[raw.id]
+      : classifyEquipment(raw);
     const searchBlob = normTr([
       raw.name,
       raw.id,
@@ -459,7 +462,29 @@ if (typeof window.saveAppUserData !== 'function') window.saveAppUserData = async
     };
   }
 
+  async function loadEquipmentMap() {
+    const mapUrl = isStandalone() ? 'equipment-map.json' : '/static/apps/egzersiz/equipment-map.json';
+    try {
+      const res = await fetch(mapUrl);
+      if (!res.ok) return;
+      const raw = await res.json();
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return;
+      const next = Object.create(null);
+      const keys = Object.keys(raw);
+      for (let i = 0; i < keys.length; i++) {
+        const k = keys[i];
+        if (FORBIDDEN_KEYS.has(k)) continue;
+        const v = raw[k];
+        if (typeof v === 'string' && EQUIP_LABEL_BY_ID[v]) next[k] = v;
+      }
+      equipmentMap = next;
+    } catch (_) {
+      // Fallback: classifyEquipment()
+    }
+  }
+
   async function loadCatalog() {
+    const equipPromise = loadEquipmentMap();
     const candidates = isStandalone() ? STANDALONE_DATA_URLS : [MONOREPO_DATA_URL];
     let lastErr = null;
     for (let i = 0; i < candidates.length; i++) {
@@ -469,6 +494,7 @@ if (typeof window.saveAppUserData !== 'function') window.saveAppUserData = async
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const list = await res.json();
         if (!Array.isArray(list)) throw new Error('Geçersiz katalog formatı.');
+        await equipPromise;
         activeDataBaseUrl = base;
         catalog = list.map(enrichExercise);
         catalogById = Object.create(null);
